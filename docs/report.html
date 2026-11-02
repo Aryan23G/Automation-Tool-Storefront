@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>AutoFlow Assignment 2 Report</title>
+<style>
+@page{size:Letter;margin:1in}
+body{font:11.5pt/1.45 "Times New Roman",Times,serif;color:#000}
+.t{text-align:center;margin-bottom:18px}.t h1{font-size:17pt;margin:0 0 4px}.t p{margin:2px 0}
+h2{font-size:12.5pt;margin:16px 0 4px}
+p{margin:0 0 8px;text-align:justify}
+table{border-collapse:collapse;width:100%;margin:6px 0 10px}th,td{border:1px solid #000;padding:3px 7px;text-align:left;font-size:11pt}
+.shot{border:1px solid #888;height:1.5in;display:flex;align-items:center;justify-content:center;color:#666;margin:6px 0 4px;font-size:10pt}
+.cap{font-size:10pt;text-align:center;margin-bottom:10px}
+.ph{font-weight:bold}
+.shot,table{page-break-inside:avoid}
+</style></head><body>
+<div class="t"><h1>AutoFlow: E-Commerce Features and Digital Marketing</h1>
+<p>CP340 E-commerce, Assignment 2, Fall 2026</p>
+<p>Site: <span class="ph">[public URL]</span></p></div>
+
+<h2>1. Group Members and Roles</h2>
+<table><tr><th>Member</th><th>Role</th></tr>
+<tr><td class="ph">[Name]</td><td>Shopping cart</td></tr>
+<tr><td class="ph">[Name]</td><td>Payment integration</td></tr>
+<tr><td class="ph">[Name]</td><td>SEO</td></tr>
+<tr><td class="ph">[Name]</td><td>Content marketing and blog posts</td></tr>
+<tr><td class="ph">[Name]</td><td>Social media and report</td></tr></table>
+
+<h2>2. The Website</h2>
+<p>AutoFlow is a small online store that sells automation setups to small businesses. Customers can buy email automation ($99), spreadsheet automation ($149), invoice automation ($199), customer follow-up, or a custom workflow. Each is a one-time setup fee in Canadian dollars. We aimed the site at owners, freelancers and startups who spend time on repetitive computer tasks but cannot hire a developer. The site has a services page, a product page for each service, a small tool for sketching an automation, a blog, and about, contact and privacy pages.</p>
+
+<h2>3. Features and Tools</h2>
+<p><b>Shopping cart.</b> A customer can add a service from its product page, change the quantity, or remove it. The cart shows each item, the subtotal, 13% HST and the total. It is saved in the browser's localStorage, so it is still there when the customer moves between pages, and the count in the header stays up to date.</p>
+<p><b>Payment.</b> Checkout uses PayPal in sandbox mode, so no real money moves. The customer fills in contact and business details, and the form is checked before PayPal opens. We then send PayPal the cart items and tax, the buyer approves the payment with a sandbox account, and we capture it. The confirmation page shows the order number, the PayPal transaction ID and a recap of the order. Card details are only ever entered on PayPal's pages, not ours.</p>
+<div class="shot">Screenshot: checkout with PayPal buttons <span class="ph">&nbsp;[insert]</span></div>
+<div class="shot">Screenshot: order confirmation <span class="ph">&nbsp;[insert]</span></div>
+<p>We built the site with HTML, CSS and JavaScript, with no framework. We tested with Chrome DevTools and Lighthouse.</p>
+
+<h2>4. Marketing and SEO</h2>
+<p><b>SEO.</b> Every page has its own title and meta description, one H1, a canonical link, and Open Graph and Twitter tags. The home page also has JSON-LD markup describing the business. We added a sitemap and robots.txt, and the blog images have alt text. Keywords such as "workflow automation", "invoice automation" and "small business automation" appear in titles, headings and body text where they read naturally.</p>
+<div class="shot">Screenshot: meta tags in page source, or Lighthouse SEO score <span class="ph">&nbsp;[insert]</span></div>
+<p><b>Content marketing.</b> Our audience is small business owners who are not technical. The brand message is "Automate the busywork. Focus on your business." We wrote five blog posts that follow the path a buyer might take: two introductions (What Is Workflow Automation?, Welcome to AutoFlow), two comparisons (Manual vs Automated Business Processes, How Automation Can Save Your Business Time), and one practical list (5 Tasks Small Businesses Can Automate) that points readers to the services.</p>
+<p><b>Social media.</b> Every page footer links to Instagram, Facebook, X, TikTok and LinkedIn. Our plan is to post on Instagram three times a week, on TikTok twice, on X daily, and on Facebook and LinkedIn twice each. Each blog post would be split into four to six short posts. A sample caption: "Still typing invoices by hand? One automation can send them the moment a customer pays."</p>
+<div class="shot">Screenshot: footer icons and a blog post <span class="ph">&nbsp;[insert]</span></div>
+
+<h2>5. Challenges and Lessons Learned</h2>
+<p class="ph">[Write this part yourselves, from what actually happened. Things worth covering: what was hardest about connecting PayPal to a site with no server, any bugs with cart totals or tax, how you split the work, and what you would change next time.]</p>
+
+<h2>6. Use of Generative AI</h2>
+<p>Parts of the code (the PayPal integration, social icons and SEO tags) and the first drafts of the marketing plan and this report were written with help from Claude (Anthropic, 2026). The authors reviewed, tested and edited this material.</p>
+<p>Anthropic. (2026). <i>Claude</i> [Large language model]. https://claude.ai</p>
+</body></html>

@@ -230,14 +230,24 @@
     });
   }
 
-  /* ---------- Demo checkout ---------- */
+  /* ---------- Checkout (PayPal Sandbox) ---------- */
+  var PAYPAL_CLIENT_ID = "test"; // PayPal's public sandbox client id; replace with your own sandbox app id
+  function loadPayPal(cb, fail) {
+    if (window.paypal) return cb();
+    var s = document.createElement("script");
+    s.src = "https://www.paypal.com/sdk/js?client-id=" + PAYPAL_CLIENT_ID + "&currency=CAD&intent=capture&components=buttons";
+    s.onload = cb; s.onerror = fail;
+    document.head.appendChild(s);
+  }
+
   function initCheckout() {
     var form = document.getElementById("checkout-form");
     if (!form || !Cart) return;
     var summary = document.getElementById("checkout-summary");
-    var submit = form.querySelector('button[type="submit"]');
     var confirmation = document.getElementById("order-confirmation");
     var main = document.getElementById("checkout-main");
+    var holder = document.getElementById("paypal-buttons");
+    var errBox = document.getElementById("paypal-error");
 
     function renderSummary() {
       if (!summary || main.hidden) return;
@@ -247,41 +257,25 @@
           '<h2 id="checkout-summary-title">Order summary</h2>' +
           '<p>Your cart is empty. Add a service before checking out.</p>' +
           '<a class="btn btn-primary btn-block" href="services.html">Browse services</a>';
-        submit.disabled = true;
         return;
       }
-      submit.disabled = false;
       summary.innerHTML =
         '<h2 id="checkout-summary-title">Order summary</h2>' +
         '<ul class="summary-items">' + t.items.map(function (i) {
           return "<li><span>" + i.product.name + (i.qty > 1 ? ' <span class="qty-x">× ' + i.qty + "</span>" : "") + "</span><span>" + Cart.fmt(i.line) + "</span></li>";
         }).join("") + "</ul>" +
         Cart.summaryRows(t) +
-        '<p class="demo-note">' + icon("lock") + '<span>Demo checkout. No payment is processed and nothing you enter is sent or stored. <a class="text-link" href="cart.html">Edit cart</a></span></p>';
+        '<p class="demo-note">' + icon("lock") + '<span>Test mode: paid through the PayPal Sandbox, no real money is charged. <a class="text-link" href="cart.html">Edit cart</a></span></p>';
     }
 
-    renderSummary();
-    document.addEventListener("cart:change", renderSummary);
-    document.addEventListener("cart:sync", renderSummary);
-    liveValidation(form);
-    initPaymentFormatting(form);
-
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      if (Cart.count() === 0) { toast("Your cart is empty.", { type: "error" }); return; }
-      if (!validateForm(form)) return;
-
-      var t = Cart.totals();
-      var orderNo = "AF-" + Date.now().toString(36).toUpperCase().slice(-6);
-      var first = form.querySelector("#firstName").value.trim();
-      var email = form.querySelector("#email").value.trim();
-
+    function showConfirmation(t, orderNo, txId, payer, first, email) {
       confirmation.innerHTML =
         '<div class="card success-panel">' +
           '<span class="icon-box lg">' + icon("check") + "</span>" +
-          '<h2 tabindex="-1" id="confirm-title">Demo order placed</h2>' +
-          "<p>Thanks, " + escapeHTML(first) + '. Your order <span class="order-number">' + orderNo + "</span> has been recorded in this browser only.</p>" +
-          "<p>In a live store, a setup questionnaire would now be sent to <strong>" + escapeHTML(email) + "</strong> so we could start building your workflow.</p>" +
+          '<h2 tabindex="-1" id="confirm-title">Order confirmed</h2>' +
+          "<p>Thanks, " + escapeHTML(first) + '. Your order <span class="order-number">' + escapeHTML(orderNo) + "</span> is confirmed.</p>" +
+          "<p>PayPal transaction ID: <strong>" + escapeHTML(txId) + "</strong>" + (payer ? " · Paid by " + escapeHTML(payer) : "") + "</p>" +
+          "<p>A setup questionnaire would now be sent to <strong>" + escapeHTML(email) + "</strong> so we can start building your workflow.</p>" +
           '<div class="order-recap">' +
             '<ul class="summary-items">' + t.items.map(function (i) {
               return "<li><span>" + i.product.name + (i.qty > 1 ? ' <span class="qty-x">× ' + i.qty + "</span>" : "") + "</span><span>" + Cart.fmt(i.line) + "</span></li>";
@@ -289,18 +283,69 @@
             Cart.summaryRows(t) +
           "</div>" +
           '<div class="notice" style="margin-top:28px;text-align:left">' + icon("info") +
-            "<p><strong>No payment was processed.</strong> This website is an academic demonstration and does not process real payments.</p></div>" +
+            "<p><strong>Sandbox payment.</strong> This was a PayPal test transaction; no real money was charged.</p></div>" +
           '<div class="cta-actions"><a class="btn btn-primary" href="index.html">Back to home</a><a class="btn btn-secondary" href="blog.html">Read the blog</a></div>' +
         "</div>";
-
-      form.reset(); // clears demo card fields immediately
+      form.reset();
       main.hidden = true;
       confirmation.hidden = false;
       Cart.clear();
       window.scrollTo({ top: 0, behavior: "smooth" });
       var title = document.getElementById("confirm-title");
       if (title) title.focus({ preventScroll: true });
-      toast("Demo order " + orderNo + " placed.");
+      toast("Order " + orderNo + " confirmed.");
+    }
+
+    renderSummary();
+    document.addEventListener("cart:change", renderSummary);
+    document.addEventListener("cart:sync", renderSummary);
+    liveValidation(form);
+
+    function setError(msg) { if (errBox) errBox.textContent = msg || ""; }
+
+    loadPayPal(function () {
+      window.paypal.Buttons({
+        style: { layout: "vertical", color: "gold", shape: "rect", label: "pay" },
+        onClick: function (data, actions) {
+          setError("");
+          if (Cart.count() === 0) { setError("Your cart is empty."); return actions.reject(); }
+          if (!validateForm(form)) { setError("Please complete the highlighted fields above before paying."); return actions.reject(); }
+          return actions.resolve();
+        },
+        createOrder: function (data, actions) {
+          var t = Cart.totals();
+          return actions.order.create({
+            purchase_units: [{
+              description: "AutoFlow automation services",
+              amount: {
+                currency_code: "CAD",
+                value: t.total.toFixed(2),
+                breakdown: {
+                  item_total: { currency_code: "CAD", value: t.subtotal.toFixed(2) },
+                  tax_total: { currency_code: "CAD", value: t.tax.toFixed(2) }
+                }
+              },
+              items: t.items.map(function (i) {
+                return { name: i.product.name, quantity: String(i.qty), unit_amount: { currency_code: "CAD", value: i.product.price.toFixed(2) } };
+              })
+            }]
+          });
+        },
+        onApprove: function (data, actions) {
+          var t = Cart.totals();
+          var first = form.querySelector("#firstName").value.trim();
+          var email = form.querySelector("#email").value.trim();
+          return actions.order.capture().then(function (details) {
+            var cap = details.purchase_units && details.purchase_units[0].payments.captures[0];
+            var payer = details.payer && details.payer.email_address;
+            showConfirmation(t, "AF-" + String(details.id).slice(-6).toUpperCase(), cap ? cap.id : details.id, payer, first, email);
+          });
+        },
+        onCancel: function () { setError("Payment cancelled. Your cart is unchanged, so you can try again."); },
+        onError: function () { setError("Something went wrong with PayPal. Please try again."); }
+      }).render("#paypal-buttons");
+    }, function () {
+      setError("Could not load PayPal. Check your connection and reload the page.");
     });
   }
 
