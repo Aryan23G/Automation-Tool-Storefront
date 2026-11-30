@@ -76,24 +76,25 @@
     bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Cookie consent");
     bar.innerHTML = "<p>We use anonymous analytics (Google Analytics) to understand how visitors use this site. <a href=\"privacy.html\">Privacy policy</a></p>" +
       '<div><button type="button" class="btn btn-secondary btn-sm" data-c="no">Decline</button> <button type="button" class="btn btn-primary btn-sm" data-c="yes">Accept</button></div>';
+    document.body.classList.add("has-consent-bar");
     bar.addEventListener("click", function (e) {
       var v = e.target.getAttribute && e.target.getAttribute("data-c");
       if (!v) return;
-      store("af_consent", v); bar.remove(); if (v === "yes") grantAnalytics();
+      store("af_consent", v); bar.remove(); document.body.classList.remove("has-consent-bar"); if (v === "yes") grantAnalytics();
     });
     document.body.appendChild(bar);
   }
 
   /* ======================= 1. LIVE CHAT ======================= */
   var REPLIES = [
-    [/price|cost|how much|\$/, "Our packages start at $99 (Email Automation) and go up to $499+ for Custom Workflows. See all on the <a href=\"services.html\">Services</a> page."],
     [/invoice/, "Invoice Automation ($199) generates and emails invoices automatically. <a href=\"product.html?id=invoice\">View details</a>."],
     [/email/, "Email Automation ($99) sends routine emails for you. <a href=\"product.html?id=email\">View details</a>."],
     [/spreadsheet|excel|sheet/, "Spreadsheet Automation keeps your data organized without manual entry. <a href=\"product.html?id=spreadsheet\">View details</a>."],
     [/follow|review/, "Our Customer Follow-Up System sends timed thank-yous and review requests. <a href=\"product.html?id=followup\">View details</a>."],
     [/custom|quote/, "For bigger needs, try our <a href=\"automation-builder.html\">Automation Builder</a> or request a <a href=\"contact.html?interest=custom\">custom quote</a>."],
-    [/refund|payment|pay|checkout/, "This is a demo store, so no real payments are processed."],
-    [/hi|hello|hey/, "Hi there! Ask me about pricing, services or how automation works."]
+    [/price|cost|how much|\$/, "Our packages start at $99 (Email Automation) and go up to $499+ for Custom Workflows. See all on the <a href=\"services.html\">Services</a> page."],
+    [/refund|payment|pay|checkout/, "Checkout runs in PayPal Sandbox test mode, so no real money is charged."],
+    [/\b(hi|hello|hey)\b/, "Hi there! Ask me about pricing, services or how automation works."]
   ];
 
   function initChat() {
@@ -173,7 +174,7 @@
           return "<li><div>" + stars(r.r) + " <strong>" + esc(r.n) + '</strong> <time datetime="' + esc(r.d) + '">' + esc(r.d) + "</time></div><p>" + esc(r.t) + "</p></li>";
         }).join("") + "</ul>" +
         '<form class="card review-form" novalidate><h3>Write a review</h3>' +
-          '<div class="field"><label for="rv-name">Name</label><input id="rv-name" maxlength="40" required></div>' +
+          '<div class="field"><label for="rv-name">Name</label><input id="rv-name" type="text" maxlength="40" required></div>' +
           '<fieldset class="rate"><legend>Rating</legend>' + [5, 4, 3, 2, 1].map(function (n) { return '<input type="radio" id="rv-' + n + '" name="rv" value="' + n + '"><label for="rv-' + n + '" title="' + n + ' stars">★<span class="sr-only"> ' + n + " stars</span></label>"; }).join("") + "</fieldset>" +
           '<div class="field"><label for="rv-text">Your review</label><textarea id="rv-text" maxlength="400" required></textarea></div>' +
           '<p class="hint" id="rv-err" role="alert" style="color:var(--danger)" hidden>Please add your name, a rating and a review.</p>' +
