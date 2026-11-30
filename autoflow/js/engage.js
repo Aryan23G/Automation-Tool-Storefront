@@ -9,8 +9,7 @@
   "use strict";
 
   /* ======================= CONFIG ======================= */
-  // Replace with your real GA4 Measurement ID (Admin > Data Streams). Analytics stays off until set.
-  var GA_ID = "G-SJKNCCQJBC";
+  // GA4 Measurement ID G-SJKNCCQJBC is set in the Google tag in each page's <head>.
 
   var PRODUCTS = window.AUTOFLOW_PRODUCTS || [];
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -59,26 +58,19 @@
   }
 
   /* ======================= 4. ANALYTICS (consent-gated) ======================= */
-  function loadGA() {
-    if (!/^G-[A-Z0-9]{6,}$/.test(GA_ID) || window.__gaLoaded) return;
-    window.__gaLoaded = true;
-    var s = document.createElement("script");
-    s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
-    document.head.appendChild(s);
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function () { window.dataLayer.push(arguments); };
-    gtag("js", new Date());
-    gtag("config", GA_ID, { anonymize_ip: true });
-    document.addEventListener("click", function (e) {
-      var a = e.target.closest("[data-add-to-cart]");
-      if (a) gtag("event", "add_to_cart", { items: [{ item_id: a.getAttribute("data-add-to-cart") }] });
-    });
+  // The Google tag itself is in each page's <head> with Consent Mode defaulting to "denied".
+  // Accepting the banner upgrades analytics_storage to "granted"; ad storage stays denied.
+  function grantAnalytics() {
+    if (typeof window.gtag === "function") window.gtag("consent", "update", { analytics_storage: "granted" });
   }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("[data-add-to-cart]");
+    if (a && typeof window.gtag === "function") window.gtag("event", "add_to_cart", { items: [{ item_id: a.getAttribute("data-add-to-cart") }] });
+  });
 
   function initConsent() {
     var c = store("af_consent");
-    if (c === "yes") return loadGA();
-    if (c === "no") return;
+    if (c === "yes" || c === "no") return; // already decided; <head> snippet applied it
     var bar = document.createElement("div");
     bar.className = "consent-bar";
     bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Cookie consent");
@@ -87,7 +79,7 @@
     bar.addEventListener("click", function (e) {
       var v = e.target.getAttribute && e.target.getAttribute("data-c");
       if (!v) return;
-      store("af_consent", v); bar.remove(); if (v === "yes") loadGA();
+      store("af_consent", v); bar.remove(); if (v === "yes") grantAnalytics();
     });
     document.body.appendChild(bar);
   }
