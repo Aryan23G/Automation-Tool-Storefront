@@ -92,7 +92,7 @@
     [/spreadsheet|excel|sheet/, "Spreadsheet Automation keeps your data organized without manual entry. <a href=\"product.html?id=spreadsheet\">View details</a>."],
     [/follow|review/, "Our Customer Follow-Up System sends timed thank-yous and review requests. <a href=\"product.html?id=followup\">View details</a>."],
     [/custom|quote/, "For bigger needs, try our <a href=\"automation-builder.html\">Automation Builder</a> or request a <a href=\"contact.html?interest=custom\">custom quote</a>."],
-    [/price|cost|how much|\$/, "Our packages start at $99 (Email Automation) and go up to $499+ for Custom Workflows. See all on the <a href=\"services.html\">Services</a> page."],
+    [/pric|cost|how much|fee|\$/, "Our packages start at $99 (Email Automation) and go up to $499+ for Custom Workflows. See all on the <a href=\"services.html\">Services</a> page."],
     [/refund|payment|pay|checkout/, "Checkout runs in PayPal Sandbox test mode, so no real money is charged."],
     [/\b(hi|hello|hey)\b/, "Hi there! Ask me about pricing, services or how automation works."]
   ];
@@ -105,7 +105,7 @@
       '<section class="chat-panel" id="chat-panel" role="dialog" aria-label="AutoFlow chat" hidden>' +
         '<header><strong>AutoFlow Assistant</strong><span class="chat-status">Online</span><button type="button" class="chat-close" aria-label="Close chat">&times;</button></header>' +
         '<div class="chat-log" aria-live="polite"></div>' +
-        '<div class="chat-chips"><button type="button">Pricing</button><button type="button">Invoice automation</button><button type="button">Custom quote</button></div>' +
+        '<div class="chat-chips"><button type="button" data-q="pricing">Pricing</button><button type="button" data-q="services">All services</button><button type="button" data-q="invoice">Invoice automation</button><button type="button" data-q="custom">Custom quote</button><button type="button" data-q="human">Talk to a person</button></div>' +
         '<form class="chat-form"><input type="text" placeholder="Type a message..." aria-label="Message" maxlength="200" autocomplete="off"><button class="btn btn-primary btn-sm" type="submit">Send</button></form>' +
       '</section>';
     document.body.appendChild(wrap);
@@ -119,12 +119,25 @@
       var d = document.createElement("div");
       d.className = "msg " + who; d.innerHTML = html; log.appendChild(d);
       log.scrollTop = log.scrollHeight;
+      return d;
+    }
+    // Fixed answers for the quick-reply buttons, so they never depend on keyword matching.
+    var PRESETS = {
+      pricing: "Our one-time setup prices: Email Automation $99, Spreadsheet Automation $149, Invoice Automation $199, Customer Follow-Up $249, and Custom Workflows from $499. Compare them on the <a href=\"services.html\">Services</a> page.",
+      services: "We offer five services: <a href=\"product.html?id=email\">Email</a>, <a href=\"product.html?id=spreadsheet\">Spreadsheet</a>, <a href=\"product.html?id=invoice\">Invoice</a>, <a href=\"product.html?id=followup\">Customer Follow-Up</a> and <a href=\"product.html?id=custom\">Custom Workflow</a>. Not sure which fits? Try the <a href=\"automation-builder.html\">Automation Builder</a>.",
+      invoice: "Invoice Automation ($199) creates and emails invoices automatically when a sale or job is completed. <a href=\"product.html?id=invoice\">View details</a>.",
+      custom: "For bigger or multi-step processes, map it in our <a href=\"automation-builder.html\">Automation Builder</a> or <a href=\"contact.html?interest=custom\">request a custom quote</a>. Custom Workflows start at $499.",
+      human: "Happy to connect you with our team! Send us a message through the <a href=\"contact.html\">contact form</a> and we'll reply by email within one business day."
+    };
+    var FALLBACK = "Thanks for your message! I'm not sure about that one. Try the buttons below, or reach our team via the <a href=\"contact.html\">contact form</a> and we'll reply by email.";
+    function answer(out) {
+      var ty = say("bot typing", "...");
+      setTimeout(function () { ty.remove(); say("bot", out); }, 650);
     }
     function reply(text) {
-      var t = text.toLowerCase(), out = "Thanks for your message! I'm not sure about that one. You can reach our team via the <a href=\"contact.html\">contact form</a> and we'll reply by email.";
+      var t = text.toLowerCase(), out = FALLBACK;
       for (var i = 0; i < REPLIES.length; i++) if (REPLIES[i][0].test(t)) { out = REPLIES[i][1]; break; }
-      say("bot typing", "...");
-      setTimeout(function () { var ty = log.querySelector(".typing"); if (ty) ty.remove(); say("bot", out); }, 650);
+      answer(out);
     }
     function open(v) {
       panel.hidden = !v; fab.setAttribute("aria-expanded", String(v)); badge.hidden = true;
@@ -138,7 +151,9 @@
       say("user", esc(v)); input.value = ""; reply(v);
     });
     wrap.querySelector(".chat-chips").addEventListener("click", function (e) {
-      if (e.target.tagName === "BUTTON") { say("user", esc(e.target.textContent)); reply(e.target.textContent); }
+      var b = e.target.closest("button[data-q]");
+      if (!b) return;
+      say("user", esc(b.textContent)); answer(PRESETS[b.getAttribute("data-q")] || FALLBACK);
     });
     // Automated greeting: nudge badge after 4s on key pages, once per session.
     if (!sessionStorage.getItem("af_chat_nudged")) {
